@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -29,13 +28,7 @@
 
         <form id="loginForm">
           <label class="sr-only" for="senhaInput">Senha de acesso</label>
-          <input
-            id="senhaInput"
-            type="password"
-            placeholder="Digite sua senha"
-            autocomplete="current-password"
-            required
-          >
+          <input id="senhaInput" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
 
           <button class="primary-button login-button" type="submit">
             Entrar <span aria-hidden="true">›</span>
@@ -52,13 +45,7 @@
         <div class="cover-crown" aria-hidden="true">♛</div>
 
         <div class="portrait-frame">
-          <img
-            src="foto.jpg"
-            class="foto"
-            id="fotoCapa"
-            alt="Foto da capa"
-            onerror="this.style.visibility='hidden'"
-          >
+          <img src="foto.jpg" class="foto" id="fotoCapa" alt="Foto da capa" onerror="this.style.visibility='hidden'">
         </div>
 
         <div class="laurel laurel-left" aria-hidden="true">❧</div>
@@ -97,17 +84,9 @@
 
         <!-- FERRAMENTAS -->
         <div class="toolbar">
-
           <form id="pesquisaForm" class="search-control">
             <span aria-hidden="true">⌕</span>
-            <input
-              type="number"
-              id="buscarPagina"
-              min="1"
-              max="300"
-              placeholder="Página..."
-              aria-label="Número da página"
-            >
+            <input type="number" id="buscarPagina" min="1" max="300" placeholder="Página..." aria-label="Número da página">
             <button type="submit" aria-label="Pesquisar página">⌕</button>
           </form>
 
@@ -126,7 +105,6 @@
           <div class="tool-divider"></div>
 
           <label class="font-select-label sr-only" for="fonte">Fonte</label>
-
           <select id="fonte" class="font-select" aria-label="Escolher fonte">
             <option value="DM Sans">DM Sans</option>
             <option value="Arial">Arial</option>
@@ -138,7 +116,6 @@
 
         <!-- FOLHA -->
         <div class="paper-frame" id="paperFrame">
-
           <div class="paper-top-mark" aria-hidden="true">
             <i></i><span>▤</span><i></i>
           </div>
@@ -146,12 +123,7 @@
           <div class="bookmark" aria-hidden="true">♡</div>
 
           <label class="sr-only" for="texto">Escreva nesta página</label>
-
-          <textarea
-            id="texto"
-            spellcheck="true"
-            placeholder="Escreva aqui seus pensamentos, lembranças e momentos..."
-          ></textarea>
+          <textarea id="texto" spellcheck="true" placeholder="Escreva aqui seus pensamentos, lembranças e momentos..."></textarea>
 
           <div class="paper-feather" aria-hidden="true">✒</div>
 
@@ -162,17 +134,13 @@
 
         <!-- NAVEGAÇÃO -->
         <nav class="page-navigation" aria-label="Navegação entre páginas">
-          <button id="paginaAnterior" class="nav-button">
-            <span>‹</span> Anterior
-          </button>
+          <button id="paginaAnterior" class="nav-button"><span>‹</span> Anterior</button>
 
           <div id="paginaNum" class="page-counter">
             ▤ <strong>1</strong> / 300
           </div>
 
-          <button id="paginaProxima" class="nav-button">
-            Próxima <span>›</span>
-          </button>
+          <button id="paginaProxima" class="nav-button">Próxima <span>›</span></button>
         </nav>
 
         <!-- MÚSICA -->
@@ -180,7 +148,6 @@
 
           <div class="music-choice">
             <span aria-hidden="true">♫</span>
-
             <select id="seletorMusica" aria-label="Escolher música">
               <option value="musica1.mp3">Música 1</option>
               <option value="musica2.mp3">Música 2</option>
@@ -192,22 +159,13 @@
           </div>
 
           <button id="musicaAnterior" class="music-icon" aria-label="Música anterior">|◀</button>
-
           <button id="playMusica" class="play-button" aria-label="Reproduzir música">▶</button>
-
           <button id="musicaProxima" class="music-icon" aria-label="Próxima música">▶|</button>
 
           <label class="volume-control" title="Volume">
-            ◖
-            <input
-              id="volumeMusica"
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value="0.4"
-              aria-label="Volume"
-            >
+            <span id="volumeIcone" aria-hidden="true">🔊</span>
+            <input id="volumeMusica" type="range" min="0" max="1" step="0.01" value="0.4" aria-label="Volume da música">
+            <output id="volumeValor" for="volumeMusica">40%</output>
           </label>
         </section>
 
@@ -216,15 +174,11 @@
           <button id="trocarMusica" class="primary-button change-music">
             ♫ <span>Trocar música</span>
           </button>
-
-          <button id="apagarDiario" class="danger-button">
-            ▤ <span>Apagar todo o diário</span>
-          </button>
         </div>
 
       </div>
 
-      <audio id="musica" src="musica1.mp3" preload="none" loop></audio>
+      <audio id="musica" src="musica1.mp3" preload="none"></audio>
     </section>
   </main>
 
@@ -236,14 +190,12 @@
         <span class="eyebrow">PERSONALIZAÇÃO</span>
         <h2>Configurações</h2>
       </div>
-
       <button class="close-dialog" aria-label="Fechar">×</button>
     </form>
 
     <div class="settings-content">
 
       <label for="temaSelect">Tema visual</label>
-
       <select id="temaSelect" class="settings-select">
         <option value="royal">01 · Azul Royal (principal)</option>
         <option value="midnight">02 · Meia-noite</option>
@@ -258,7 +210,6 @@
       </select>
 
       <label for="molduraSelect">Estilo da moldura</label>
-
       <select id="molduraSelect" class="settings-select">
         <option value="glow">Azul luminoso</option>
         <option value="silver">Prata elegante</option>
@@ -267,17 +218,28 @@
       </select>
 
       <div class="settings-note">
-        As preferências visuais ficam guardadas neste navegador.
-        Os textos continuam a ser guardados no Firebase.
+        As preferências visuais ficam guardadas neste navegador. Os textos continuam a ser guardados no Firebase.
+      </div>
+
+      <div class="settings-danger-area">
+        <h3>Gerenciar conteúdo</h3>
+        <p>Escolha o que deseja apagar. Esta ação não pode ser desfeita.</p>
+
+        <button type="button" id="apagarPaginaAtual" class="danger-button settings-danger-button">
+          Apagar somente esta página
+        </button>
+
+        <button type="button" id="apagarDiario" class="danger-button settings-danger-button">
+          Apagar todo o diário (300 páginas)
+        </button>
       </div>
     </div>
 
     <div class="dialog-footer">
-      <button id="salvarConfiguracoes" class="primary-button">
+      <button type="button" id="salvarConfiguracoes" class="primary-button">
         Guardar preferências
       </button>
     </div>
-
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

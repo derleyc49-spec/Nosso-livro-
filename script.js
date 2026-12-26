@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 
 import {
@@ -9,10 +8,9 @@ import {
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-/*
-  CONFIGURAÇÃO FIREBASE
-  Mantém o projeto original.
-*/
+/* =====================================
+   FIREBASE
+===================================== */
 
 const firebaseConfig = {
   apiKey: "AIzaSyB3GPTqPod_k9wcoP83RnFbJUPnae-qc3c",
@@ -26,17 +24,22 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-/*
-  ACESSO
+/* =====================================
+   CONFIGURAÇÕES GERAIS
+===================================== */
 
-  Mantém a senha que já existia no projeto.
-  Atenção: uma senha validada apenas no navegador
-  não substitui autenticação segura no Firebase.
-*/
-
-const senhaCorreta = "Alone007";
-
+const SENHA = "Alone007";
 const TOTAL_PAGINAS = 300;
+
+const MUSICAS = [
+  "musica1.mp3",
+  "musica2.mp3",
+  "musica3.mp3",
+  "musica7.mp3",
+  "musica11.mp3",
+  "musica14.mp3"
+];
+
 const TEMAS = [
   "royal",
   "midnight",
@@ -50,318 +53,429 @@ const TEMAS = [
   "classic"
 ];
 
-const MUSICAS = [
-  "musica1.mp3",
-  "musica2.mp3",
-  "musica3.mp3",
-  "musica7.mp3",
-  "musica11.mp3",
-  "musica14.mp3"
-];
+/* =====================================
+   ELEMENTOS
+===================================== */
 
-/* ELEMENTOS */
+const senhaTela = document.getElementById("senhaTela");
+const loginForm = document.getElementById("loginForm");
+const senhaInput = document.getElementById("senhaInput");
+const loginError = document.getElementById("loginError");
 
-const elemento = (id) => document.getElementById(id);
+const capa = document.getElementById("capa");
+const livro = document.getElementById("livro");
 
-const senhaTela = elemento("senhaTela");
-const capa = elemento("capa");
-const livro = elemento("livro");
+const abrirDiario = document.getElementById("abrirDiario");
+const voltarCapa = document.getElementById("voltarCapa");
+const abrirConfiguracoes = document.getElementById("abrirConfiguracoes");
 
-const senhaInput = elemento("senhaInput");
-const loginForm = elemento("loginForm");
-const loginError = elemento("loginError");
+const configDialog = document.getElementById("configDialog");
+const temaSelect = document.getElementById("temaSelect");
+const molduraSelect = document.getElementById("molduraSelect");
+const salvarConfiguracoes = document.getElementById("salvarConfiguracoes");
 
-const texto = elemento("texto");
-const box = elemento("paperFrame");
+const texto = document.getElementById("texto");
+const corFundo = document.getElementById("corFundo");
+const corTexto = document.getElementById("corTexto");
+const fonte = document.getElementById("fonte");
 
-const corFundo = elemento("corFundo");
-const corTexto = elemento("corTexto");
-const fonte = elemento("fonte");
+const paperFrame = document.getElementById("paperFrame");
+const saveStatus = document.getElementById("saveStatus");
 
-const paginaNum = elemento("paginaNum");
-const buscarPagina = elemento("buscarPagina");
+const paginaAnterior = document.getElementById("paginaAnterior");
+const paginaProxima = document.getElementById("paginaProxima");
+const paginaNum = document.getElementById("paginaNum");
 
-const musica = elemento("musica");
-const seletorMusica = elemento("seletorMusica");
-const playMusica = elemento("playMusica");
-const volumeMusica = elemento("volumeMusica");
+const pesquisaForm = document.getElementById("pesquisaForm");
+const buscarPagina = document.getElementById("buscarPagina");
 
-const configDialog = elemento("configDialog");
-const temaSelect = elemento("temaSelect");
-const molduraSelect = elemento("molduraSelect");
+const apagarPaginaAtual = document.getElementById("apagarPaginaAtual");
+const apagarDiario = document.getElementById("apagarDiario");
 
-const saveStatus = elemento("saveStatus");
+const seletorMusica = document.getElementById("seletorMusica");
+const musica = document.getElementById("musica");
+const musicaAnterior = document.getElementById("musicaAnterior");
+const musicaProxima = document.getElementById("musicaProxima");
+const playMusica = document.getElementById("playMusica");
+const trocarMusica = document.getElementById("trocarMusica");
 
-/* ESTADO */
+const volumeMusica = document.getElementById("volumeMusica");
+const volumeValor = document.getElementById("volumeValor");
+const volumeIcone = document.getElementById("volumeIcone");
 
-let pagina = 1;
+const toast = document.getElementById("toast");
 
+/* =====================================
+   ESTADO
+===================================== */
+
+let paginaAtual = 1;
 let unsubscribePagina = null;
 
-let corFundoAtual = "#f8fbff";
-let corTextoAtual = "#17243a";
-let fonteAtual = "DM Sans";
+let carregandoPagina = false;
+let alteracoesPendentes = false;
+let versaoEdicao = 0;
 
-let salvamentoPendente = null;
-let carregamentoEmCurso = false;
-let salvamentoEmCurso = false;
+let temporizadorSalvamento = null;
+let filaSalvamento = Promise.resolve();
 
-let ultimaMusica = "musica1.mp3";
 let indiceMusica = 0;
+let temporizadorToast = null;
+let navegando = false;
 
-/* NOTIFICAÇÕES */
+/* =====================================
+   NOTIFICAÇÕES
+===================================== */
 
-let toastTimer;
-
-function avisar(mensagem) {
-  const toast = elemento("toast");
-
-  if (!toast) return;
-
+function mostrarToast(mensagem) {
   toast.textContent = mensagem;
   toast.classList.add("show");
 
-  clearTimeout(toastTimer);
+  clearTimeout(temporizadorToast);
 
-  toastTimer = setTimeout(() => {
+  temporizadorToast = setTimeout(() => {
     toast.classList.remove("show");
-  }, 2800);
+  }, 3000);
 }
 
-/* ESTADO DE SALVAMENTO */
+/* =====================================
+   LOGIN
+===================================== */
 
-function mostrarEstado(mensagem) {
-  if (saveStatus) {
-    saveStatus.textContent = mensagem;
-  }
-}
+loginForm.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-/* LOGIN */
+  if (senhaInput.value === SENHA) {
+    loginError.textContent = "";
 
-loginForm.addEventListener("submit", (evento) => {
-  evento.preventDefault();
+    senhaTela.hidden = true;
+    capa.hidden = false;
 
-  const senha = senhaInput.value.trim();
-
-  if (senha !== senhaCorreta) {
+    senhaInput.value = "";
+  } else {
     loginError.textContent = "Senha incorreta. Tente novamente.";
     senhaInput.value = "";
     senhaInput.focus();
-    return;
   }
-
-  loginError.textContent = "";
-
-  senhaTela.hidden = true;
-  capa.hidden = false;
-
-  tentarTocarMusica();
 });
 
-/* ABRIR DIÁRIO */
+/* =====================================
+   ABRIR DIÁRIO
+===================================== */
 
-elemento("abrirDiario").addEventListener("click", () => {
+abrirDiario.addEventListener("click", async () => {
   capa.hidden = true;
   livro.hidden = false;
 
-  carregarPagina();
+  await carregarPagina(paginaAtual);
 });
 
-/* LIMPEZA DA ESCUTA */
+/* =====================================
+   FIRESTORE
+===================================== */
 
-function pararEscuta() {
+function referenciaPagina(numero) {
+  return doc(db, "livro", `pagina_${numero}`);
+}
+
+function dadosDaPagina() {
+  return {
+    texto: texto.value,
+    corFundo: corFundo.value,
+    corTexto: corTexto.value,
+    fonte: fonte.value
+  };
+}
+
+function atualizarVisualPagina(dados = {}) {
+  const fundo = dados.corFundo || "#f8fbff";
+  const cor = dados.corTexto || "#17243a";
+  const tipoFonte = dados.fonte || "DM Sans";
+
+  corFundo.value = fundo;
+  corTexto.value = cor;
+
+  const fonteExiste = Array.from(fonte.options)
+    .some(option => option.value === tipoFonte);
+
+  fonte.value = fonteExiste ? tipoFonte : "DM Sans";
+
+  texto.style.backgroundColor = fundo;
+  texto.style.color = cor;
+  texto.style.fontFamily = fonte.value;
+
+  corFundo.parentElement.querySelector("span").style.background = fundo;
+  corTexto.parentElement.querySelector("span").style.background = cor;
+}
+
+function atualizarNumeroPagina() {
+  paginaNum.innerHTML = `▤ <strong>${paginaAtual}</strong> / ${TOTAL_PAGINAS}`;
+
+  paginaAnterior.disabled = paginaAtual <= 1;
+  paginaProxima.disabled = paginaAtual >= TOTAL_PAGINAS;
+
+  paginaAnterior.style.opacity = paginaAtual <= 1 ? ".45" : "1";
+  paginaProxima.style.opacity = paginaAtual >= TOTAL_PAGINAS ? ".45" : "1";
+}
+
+/* =====================================
+   CARREGAR PÁGINA
+===================================== */
+
+async function carregarPagina(numero) {
   if (unsubscribePagina) {
     unsubscribePagina();
     unsubscribePagina = null;
   }
-}
 
-/* SALVAR PÁGINA */
+  paginaAtual = numero;
 
-async function salvarPagina() {
-  if (carregamentoEmCurso || salvamentoEmCurso) return;
+  carregandoPagina = true;
+  alteracoesPendentes = false;
+  versaoEdicao = 0;
 
-  clearTimeout(salvamentoPendente);
+  clearTimeout(temporizadorSalvamento);
 
-  mostrarEstado("Salvando...");
+  texto.value = "";
+  atualizarVisualPagina({
+    corFundo: "#f8fbff",
+    corTexto: "#17243a",
+    fonte: "DM Sans"
+  });
 
-  salvamentoPendente = setTimeout(async () => {
-    salvamentoEmCurso = true;
+  atualizarNumeroPagina();
 
-    try {
-      await setDoc(
-        doc(db, "livro", "pagina_" + pagina),
-        {
-          texto: texto.value,
-          corFundo: corFundoAtual,
-          corTexto: corTextoAtual,
-          fonte: fonteAtual
-        },
-        { merge: true }
-      );
-
-      mostrarEstado("Salvo com sucesso ✓");
-
-    } catch (erro) {
-      console.error("Erro ao salvar página:", erro);
-      mostrarEstado("Erro ao salvar. Verifique a conexão.");
-    } finally {
-      salvamentoEmCurso = false;
-    }
-
-  }, 450);
-}
-
-/* CARREGAR PÁGINA */
-
-function carregarPagina() {
-  clearTimeout(salvamentoPendente);
-  pararEscuta();
-
-  mostrarEstado("Carregando...");
-
-  paginaNum.innerHTML =
-    `▤ <strong>${pagina}</strong> / ${TOTAL_PAGINAS}`;
-
-  carregamentoEmCurso = true;
+  saveStatus.textContent = "Carregando página...";
 
   unsubscribePagina = onSnapshot(
-    doc(db, "livro", "pagina_" + pagina),
+    referenciaPagina(numero),
 
-    (documento) => {
-      if (documento.exists()) {
-        const dados = documento.data();
+    (snapshot) => {
+      if (numero !== paginaAtual) return;
+
+      // Não substituir texto que ainda está sendo editado.
+      if (alteracoesPendentes) return;
+
+      carregandoPagina = true;
+
+      if (snapshot.exists()) {
+        const dados = snapshot.data();
 
         texto.value = dados.texto || "";
 
-        corFundoAtual = dados.corFundo || "#f8fbff";
-        corTextoAtual = dados.corTexto || "#17243a";
-        fonteAtual = dados.fonte || "DM Sans";
-
+        atualizarVisualPagina(dados);
       } else {
         texto.value = "";
 
-        corFundoAtual = "#f8fbff";
-        corTextoAtual = "#17243a";
-        fonteAtual = "DM Sans";
+        atualizarVisualPagina({
+          corFundo: "#f8fbff",
+          corTexto: "#17243a",
+          fonte: "DM Sans"
+        });
       }
 
-      aplicarCores();
-      carregarFonte();
-
-      carregamentoEmCurso = false;
-
-      mostrarEstado("Pronto para escrever");
+      carregandoPagina = false;
+      saveStatus.textContent = "Salvo na nuvem";
     },
 
     (erro) => {
       console.error("Erro ao carregar página:", erro);
-
-      carregamentoEmCurso = false;
-
-      mostrarEstado("Não foi possível carregar a página.");
-
-      avisar("Erro de conexão com o Firebase.");
+      saveStatus.textContent = "Erro ao carregar";
+      mostrarToast("Não foi possível carregar esta página.");
+      carregandoPagina = false;
     }
   );
 }
 
-/* CORES */
+/* =====================================
+   SALVAMENTO SEGURO
+===================================== */
 
-function aplicarCores() {
-  texto.style.backgroundColor = corFundoAtual;
-  texto.style.color = corTextoAtual;
+function programarSalvamento() {
+  if (carregandoPagina) return;
 
-  corFundo.value = corFundoAtual;
-  corTexto.value = corTextoAtual;
+  alteracoesPendentes = true;
+  versaoEdicao++;
+
+  saveStatus.textContent = "Salvando...";
+
+  clearTimeout(temporizadorSalvamento);
+
+  temporizadorSalvamento = setTimeout(() => {
+    salvarPagina();
+  }, 500);
 }
 
-/* FONTE */
+async function salvarPagina() {
+  clearTimeout(temporizadorSalvamento);
 
-function carregarFonte() {
-  texto.style.fontFamily = fonteAtual;
-  fonte.value = fonteAtual;
+  const tarefa = async () => {
+    while (alteracoesPendentes) {
+      const versaoAtual = versaoEdicao;
+      const numeroPagina = paginaAtual;
+      const dados = dadosDaPagina();
+
+      saveStatus.textContent = "Salvando...";
+
+      try {
+        await setDoc(
+          referenciaPagina(numeroPagina),
+          dados,
+          { merge: true }
+        );
+
+        // Só considera salvo se nada mudou durante a gravação.
+        if (
+          versaoAtual === versaoEdicao &&
+          numeroPagina === paginaAtual
+        ) {
+          alteracoesPendentes = false;
+          saveStatus.textContent = "Salvo na nuvem";
+        }
+      } catch (erro) {
+        console.error("Erro ao salvar:", erro);
+
+        saveStatus.textContent = "Erro ao salvar";
+        mostrarToast("Erro ao salvar. Verifique sua conexão.");
+
+        throw erro;
+      }
+    }
+  };
+
+  filaSalvamento = filaSalvamento.then(tarefa, tarefa);
+
+  return filaSalvamento;
 }
 
-/* ALTERAR FUNDO */
+async function finalizarSalvamento() {
+  clearTimeout(temporizadorSalvamento);
 
-corFundo.addEventListener("input", (evento) => {
-  corFundoAtual = evento.target.value;
+  if (alteracoesPendentes) {
+    await salvarPagina();
+  } else {
+    await filaSalvamento;
+  }
+}
 
-  aplicarCores();
-  salvarPagina();
+/* =====================================
+   EVENTOS DE EDIÇÃO
+===================================== */
+
+texto.addEventListener("input", programarSalvamento);
+
+corFundo.addEventListener("input", () => {
+  if (carregandoPagina) return;
+
+  atualizarVisualPagina({
+    corFundo: corFundo.value,
+    corTexto: corTexto.value,
+    fonte: fonte.value
+  });
+
+  programarSalvamento();
 });
 
-/* ALTERAR TEXTO */
+corTexto.addEventListener("input", () => {
+  if (carregandoPagina) return;
 
-corTexto.addEventListener("input", (evento) => {
-  corTextoAtual = evento.target.value;
+  atualizarVisualPagina({
+    corFundo: corFundo.value,
+    corTexto: corTexto.value,
+    fonte: fonte.value
+  });
 
-  aplicarCores();
-  salvarPagina();
+  programarSalvamento();
 });
 
-/* ALTERAR FONTE */
+fonte.addEventListener("change", () => {
+  if (carregandoPagina) return;
 
-fonte.addEventListener("change", (evento) => {
-  fonteAtual = evento.target.value;
+  atualizarVisualPagina({
+    corFundo: corFundo.value,
+    corTexto: corTexto.value,
+    fonte: fonte.value
+  });
 
-  carregarFonte();
-  salvarPagina();
+  programarSalvamento();
 });
 
-/* ESCREVER */
-
-texto.addEventListener("input", () => {
-  salvarPagina();
-});
-
-/* NAVEGAÇÃO */
+/* =====================================
+   NAVEGAÇÃO
+===================================== */
 
 async function mudarPagina(novaPagina) {
+  if (navegando) return;
+
   if (novaPagina < 1 || novaPagina > TOTAL_PAGINAS) return;
 
-  clearTimeout(salvamentoPendente);
+  navegando = true;
 
-  pagina = novaPagina;
-
-  carregarPagina();
+  try {
+    await finalizarSalvamento();
+    await carregarPagina(novaPagina);
+  } catch (erro) {
+    mostrarToast("Não foi possível salvar. Página não alterada.");
+  } finally {
+    navegando = false;
+  }
 }
 
-elemento("paginaAnterior").addEventListener("click", () => {
-  if (pagina > 1) mudarPagina(pagina - 1);
+paginaAnterior.addEventListener("click", () => {
+  mudarPagina(paginaAtual - 1);
 });
 
-elemento("paginaProxima").addEventListener("click", () => {
-  if (pagina < TOTAL_PAGINAS) mudarPagina(pagina + 1);
+paginaProxima.addEventListener("click", () => {
+  mudarPagina(paginaAtual + 1);
 });
 
-/* VOLTAR PARA CAPA */
+pesquisaForm.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-elemento("voltarCapa").addEventListener("click", () => {
-  clearTimeout(salvamentoPendente);
-  pararEscuta();
+  const numero = Number(buscarPagina.value);
 
-  livro.hidden = true;
-  capa.hidden = false;
-});
-
-/* PESQUISA */
-
-elemento("pesquisaForm").addEventListener("submit", (evento) => {
-  evento.preventDefault();
-
-  const numero = Number.parseInt(buscarPagina.value, 10);
-
-  if (!Number.isInteger(numero) || numero < 1 || numero > TOTAL_PAGINAS) {
-    avisar("Digite uma página entre 1 e 300.");
+  if (
+    !Number.isInteger(numero) ||
+    numero < 1 ||
+    numero > TOTAL_PAGINAS
+  ) {
+    mostrarToast("Digite um número entre 1 e 300.");
     return;
   }
 
   mudarPagina(numero);
+  buscarPagina.value = "";
 });
 
-/* TEMAS */
+/* =====================================
+   VOLTAR PARA A CAPA
+===================================== */
+
+voltarCapa.addEventListener("click", async () => {
+  if (navegando) return;
+
+  navegando = true;
+
+  try {
+    await finalizarSalvamento();
+
+    if (unsubscribePagina) {
+      unsubscribePagina();
+      unsubscribePagina = null;
+    }
+
+    livro.hidden = true;
+    capa.hidden = false;
+  } catch (erro) {
+    mostrarToast("Não foi possível salvar. Tente novamente.");
+  } finally {
+    navegando = false;
+  }
+});
+
+/* =====================================
+   CONFIGURAÇÕES VISUAIS
+===================================== */
 
 function aplicarTema(tema) {
   if (!TEMAS.includes(tema)) tema = "royal";
@@ -369,79 +483,191 @@ function aplicarTema(tema) {
   document.body.dataset.theme = tema;
 
   temaSelect.value = tema;
+
+  localStorage.setItem("meuDiarioTema", tema);
 }
 
 function aplicarMoldura(moldura) {
   const molduras = ["glow", "silver", "simple", "double"];
 
-  if (!molduras.includes(moldura)) moldura = "glow";
+  if (!molduras.includes(moldura)) {
+    moldura = "glow";
+  }
 
-  box.classList.remove(
+  paperFrame.classList.remove(
+    "frame-glow",
     "frame-silver",
     "frame-simple",
     "frame-double"
   );
 
-  if (moldura === "silver") {
-    box.classList.add("frame-silver");
-  }
-
-  if (moldura === "simple") {
-    box.classList.add("frame-simple");
-  }
-
-  if (moldura === "double") {
-    box.classList.add("frame-double");
-  }
+  paperFrame.classList.add(`frame-${moldura}`);
 
   molduraSelect.value = moldura;
-}
 
-/* PREFERÊNCIAS */
+  localStorage.setItem("meuDiarioMoldura", moldura);
+}
 
 function carregarPreferencias() {
-  let tema = "royal";
-  let moldura = "glow";
+  const temaSalvo = localStorage.getItem("meuDiarioTema") || "royal";
+  const molduraSalva = localStorage.getItem("meuDiarioMoldura") || "glow";
 
-  try {
-    tema = localStorage.getItem("meuDiarioTema") || "royal";
-    moldura = localStorage.getItem("meuDiarioMoldura") || "glow";
-  } catch (erro) {
-    console.warn("Não foi possível ler preferências:", erro);
-  }
-
-  aplicarTema(tema);
-  aplicarMoldura(moldura);
+  aplicarTema(temaSalvo);
+  aplicarMoldura(molduraSalva);
 }
 
-elemento("abrirConfiguracoes").addEventListener("click", () => {
-  if (typeof configDialog.showModal === "function") {
-    configDialog.showModal();
-  }
+carregarPreferencias();
+
+abrirConfiguracoes.addEventListener("click", () => {
+  temaSelect.value = localStorage.getItem("meuDiarioTema") || "royal";
+  molduraSelect.value = localStorage.getItem("meuDiarioMoldura") || "glow";
+
+  configDialog.showModal();
 });
 
-elemento("salvarConfiguracoes").addEventListener("click", () => {
-  const tema = temaSelect.value;
-  const moldura = molduraSelect.value;
-
-  aplicarTema(tema);
-  aplicarMoldura(moldura);
-
-  try {
-    localStorage.setItem("meuDiarioTema", tema);
-    localStorage.setItem("meuDiarioMoldura", moldura);
-  } catch (erro) {
-    console.error("Erro ao guardar preferências:", erro);
-    avisar("Não foi possível guardar as preferências.");
-    return;
-  }
+salvarConfiguracoes.addEventListener("click", () => {
+  aplicarTema(temaSelect.value);
+  aplicarMoldura(molduraSelect.value);
 
   configDialog.close();
 
-  avisar("Preferências guardadas!");
+  mostrarToast("Configurações guardadas.");
 });
 
-/* MÚSICA */
+/* =====================================
+   APAGAR SOMENTE A PÁGINA ATUAL
+===================================== */
+
+apagarPaginaAtual.addEventListener("click", async () => {
+  const confirmar = confirm(
+    `Deseja apagar somente o texto da página ${paginaAtual}?\n\nA cor da página e a fonte serão mantidas. Esta ação não pode ser desfeita.`
+  );
+
+  if (!confirmar) return;
+
+  apagarPaginaAtual.disabled = true;
+
+  try {
+    // Impede que uma gravação pendente restaure o texto apagado.
+    clearTimeout(temporizadorSalvamento);
+    await finalizarSalvamento();
+
+    const dadosAtuais = dadosDaPagina();
+
+    await setDoc(
+      referenciaPagina(paginaAtual),
+      {
+        ...dadosAtuais,
+        texto: ""
+      },
+      { merge: true }
+    );
+
+    carregandoPagina = true;
+    alteracoesPendentes = false;
+    versaoEdicao++;
+
+    texto.value = "";
+
+    saveStatus.textContent = "Página limpa e salva";
+
+    carregandoPagina = false;
+
+    configDialog.close();
+
+    mostrarToast(`Texto da página ${paginaAtual} apagado.`);
+  } catch (erro) {
+    console.error("Erro ao apagar página:", erro);
+    mostrarToast("Não foi possível apagar a página.");
+    carregandoPagina = false;
+  } finally {
+    apagarPaginaAtual.disabled = false;
+  }
+});
+
+/* =====================================
+   APAGAR TODO O DIÁRIO
+===================================== */
+
+apagarDiario.addEventListener("click", async () => {
+  const primeiraConfirmacao = confirm(
+    "ATENÇÃO!\n\nVocê está prestes a apagar o conteúdo das 300 páginas do diário.\n\nEsta ação não pode ser desfeita.\n\nDeseja continuar?"
+  );
+
+  if (!primeiraConfirmacao) return;
+
+  const segundaConfirmacao = confirm(
+    "Confirma definitivamente a exclusão de todo o diário?\n\nRecomendamos ter uma cópia de segurança antes de continuar."
+  );
+
+  if (!segundaConfirmacao) return;
+
+  apagarDiario.disabled = true;
+  apagarPaginaAtual.disabled = true;
+
+  try {
+    clearTimeout(temporizadorSalvamento);
+
+    await finalizarSalvamento();
+
+    // Impede que o listener antigo sobrescreva a tela durante a exclusão.
+    if (unsubscribePagina) {
+      unsubscribePagina();
+      unsubscribePagina = null;
+    }
+
+    alteracoesPendentes = false;
+    versaoEdicao++;
+
+    // Exclui em grupos pequenos para evitar excesso de operações simultâneas.
+    for (let inicio = 1; inicio <= TOTAL_PAGINAS; inicio += 30) {
+      const fim = Math.min(inicio + 29, TOTAL_PAGINAS);
+
+      const operacoes = [];
+
+      for (let numero = inicio; numero <= fim; numero++) {
+        operacoes.push(deleteDoc(referenciaPagina(numero)));
+      }
+
+      await Promise.all(operacoes);
+
+      saveStatus.textContent = `Apagando ${fim} de ${TOTAL_PAGINAS}...`;
+    }
+
+    carregandoPagina = true;
+
+    texto.value = "";
+
+    atualizarVisualPagina({
+      corFundo: "#f8fbff",
+      corTexto: "#17243a",
+      fonte: "DM Sans"
+    });
+
+    carregandoPagina = false;
+
+    configDialog.close();
+
+    mostrarToast("Todo o conteúdo do diário foi apagado.");
+
+    await carregarPagina(paginaAtual);
+  } catch (erro) {
+    console.error("Erro ao apagar diário:", erro);
+
+    mostrarToast(
+      "A exclusão não foi concluída. Verifique a conexão e o Firebase."
+    );
+
+    await carregarPagina(paginaAtual);
+  } finally {
+    apagarDiario.disabled = false;
+    apagarPaginaAtual.disabled = false;
+  }
+});
+
+/* =====================================
+   MÚSICA
+===================================== */
 
 function atualizarBotaoMusica() {
   playMusica.textContent = musica.paused ? "▶" : "Ⅱ";
@@ -452,183 +678,157 @@ function atualizarBotaoMusica() {
   );
 }
 
-function atualizarIndiceMusica() {
-  indiceMusica = MUSICAS.indexOf(seletorMusica.value);
-
-  if (indiceMusica < 0) indiceMusica = 0;
+function atualizarSeletorMusica() {
+  seletorMusica.value = MUSICAS[indiceMusica];
 }
 
-async function tentarTocarMusica() {
+async function reproduzirMusica() {
   try {
-    musica.volume = Number(volumeMusica.value);
     await musica.play();
-
     atualizarBotaoMusica();
-
   } catch (erro) {
-    console.log("Reprodução automática não permitida:", erro);
+    console.error("Erro ao reproduzir música:", erro);
+    mostrarToast("Não foi possível reproduzir. Toque em play novamente.");
     atualizarBotaoMusica();
   }
 }
 
-async function trocarMusica() {
-  const arquivo = seletorMusica.value;
+function selecionarMusica(indice, iniciar = true) {
+  indiceMusica = (indice + MUSICAS.length) % MUSICAS.length;
 
-  if (!MUSICAS.includes(arquivo)) return;
+  const arquivo = MUSICAS[indiceMusica];
 
-  musica.pause();
+  atualizarSeletorMusica();
+
   musica.src = arquivo;
   musica.load();
 
-  ultimaMusica = arquivo;
-
-  atualizarIndiceMusica();
-
-  await tentarTocarMusica();
+  if (iniciar) {
+    reproduzirMusica();
+  } else {
+    atualizarBotaoMusica();
+  }
 }
 
-elemento("trocarMusica").addEventListener("click", trocarMusica);
-
-playMusica.addEventListener("click", async () => {
+playMusica.addEventListener("click", () => {
   if (musica.paused) {
-    await tentarTocarMusica();
+    reproduzirMusica();
   } else {
     musica.pause();
     atualizarBotaoMusica();
   }
 });
 
-volumeMusica.addEventListener("input", () => {
-  musica.volume = Number(volumeMusica.value);
+musicaAnterior.addEventListener("click", () => {
+  selecionarMusica(indiceMusica - 1);
 });
 
-elemento("musicaAnterior").addEventListener("click", async () => {
-  atualizarIndiceMusica();
-
-  indiceMusica =
-    (indiceMusica - 1 + MUSICAS.length) % MUSICAS.length;
-
-  seletorMusica.value = MUSICAS[indiceMusica];
-
-  await trocarMusica();
+musicaProxima.addEventListener("click", () => {
+  selecionarMusica(indiceMusica + 1);
 });
 
-elemento("musicaProxima").addEventListener("click", async () => {
-  atualizarIndiceMusica();
-
-  indiceMusica =
-    (indiceMusica + 1) % MUSICAS.length;
-
-  seletorMusica.value = MUSICAS[indiceMusica];
-
-  await trocarMusica();
+trocarMusica.addEventListener("click", () => {
+  selecionarMusica(indiceMusica + 1);
 });
 
-seletorMusica.addEventListener("change", trocarMusica);
+seletorMusica.addEventListener("change", () => {
+  const novoIndice = MUSICAS.indexOf(seletorMusica.value);
+
+  if (novoIndice !== -1) {
+    selecionarMusica(novoIndice);
+  }
+});
+
+/* =====================================
+   AVANÇO AUTOMÁTICO DAS MÚSICAS
+===================================== */
+
+musica.addEventListener("ended", () => {
+  selecionarMusica(indiceMusica + 1);
+});
 
 musica.addEventListener("play", atualizarBotaoMusica);
 musica.addEventListener("pause", atualizarBotaoMusica);
-musica.addEventListener("ended", atualizarBotaoMusica);
 
-/* APAGAR DIÁRIO */
+/* =====================================
+   VOLUME — 0% A 100%
+===================================== */
 
-async function apagarDiario() {
-  const confirmar = window.confirm(
-    "ATENÇÃO!\n\nTem certeza de que deseja apagar TODO o diário?\n\nAs 300 páginas serão excluídas permanentemente do Firebase.\n\nFaça uma cópia de segurança antes de continuar."
-  );
+function atualizarVolume(valor) {
+  const volume = Math.max(0, Math.min(1, Number(valor)));
 
-  if (!confirmar) return;
+  musica.volume = volume;
 
-  const botao = elemento("apagarDiario");
+  volumeMusica.value = String(volume);
 
-  botao.disabled = true;
-  botao.textContent = "Apagando...";
+  const porcentagem = Math.round(volume * 100);
 
-  clearTimeout(salvamentoPendente);
-  pararEscuta();
+  volumeValor.textContent = `${porcentagem}%`;
 
-  try {
-    for (let inicio = 1; inicio <= TOTAL_PAGINAS; inicio += 30) {
-      const fim = Math.min(inicio + 29, TOTAL_PAGINAS);
+  volumeIcone.textContent =
+    volume === 0 ? "🔇" :
+    volume < 0.4 ? "🔉" : "🔊";
 
-      const tarefas = [];
-
-      for (let numero = inicio; numero <= fim; numero++) {
-        tarefas.push(
-          deleteDoc(doc(db, "livro", "pagina_" + numero))
-        );
-      }
-
-      await Promise.all(tarefas);
-    }
-
-    pagina = 1;
-
-    texto.value = "";
-
-    corFundoAtual = "#f8fbff";
-    corTextoAtual = "#17243a";
-    fonteAtual = "DM Sans";
-
-    aplicarCores();
-    carregarFonte();
-
-    paginaNum.innerHTML =
-      `▤ <strong>1</strong> / ${TOTAL_PAGINAS}`;
-
-    avisar("Diário apagado.");
-
-    carregarPagina();
-
-  } catch (erro) {
-    console.error("Erro ao apagar diário:", erro);
-
-    avisar("Erro ao apagar. Verifique as permissões do Firebase.");
-
-    carregarPagina();
-
-  } finally {
-    botao.disabled = false;
-    botao.innerHTML = "▤ <span>Apagar todo o diário</span>";
-  }
+  localStorage.setItem("meuDiarioVolume", String(volume));
 }
 
-elemento("apagarDiario").addEventListener("click", apagarDiario);
+function carregarVolume() {
+  const volumeSalvo = localStorage.getItem("meuDiarioVolume");
 
-/* SWIPE NO TELEMÓVEL */
+  const volumeInicial =
+    volumeSalvo === null ? 0.4 : Number(volumeSalvo);
 
-let inicioX = 0;
-let inicioY = 0;
+  atualizarVolume(
+    Number.isFinite(volumeInicial) ? volumeInicial : 0.4
+  );
+}
 
-box.addEventListener("touchstart", (evento) => {
-  inicioX = evento.changedTouches[0].clientX;
-  inicioY = evento.changedTouches[0].clientY;
+volumeMusica.addEventListener("input", () => {
+  atualizarVolume(volumeMusica.value);
+});
+
+volumeMusica.addEventListener("change", () => {
+  atualizarVolume(volumeMusica.value);
+});
+
+carregarVolume();
+
+/* =====================================
+   DESLIZAR PARA TROCAR DE PÁGINA
+===================================== */
+
+let inicioToqueX = 0;
+let inicioToqueY = 0;
+
+paperFrame.addEventListener("touchstart", (event) => {
+  inicioToqueX = event.changedTouches[0].screenX;
+  inicioToqueY = event.changedTouches[0].screenY;
 }, { passive: true });
 
-box.addEventListener("touchend", (evento) => {
-  const fimX = evento.changedTouches[0].clientX;
-  const fimY = evento.changedTouches[0].clientY;
+paperFrame.addEventListener("touchend", (event) => {
+  const fimX = event.changedTouches[0].screenX;
+  const fimY = event.changedTouches[0].screenY;
 
-  const diferencaX = fimX - inicioX;
-  const diferencaY = fimY - inicioY;
+  const diferencaX = fimX - inicioToqueX;
+  const diferencaY = fimY - inicioToqueY;
 
-  if (Math.abs(diferencaX) > 80 && Math.abs(diferencaX) > Math.abs(diferencaY) * 1.5) {
-    if (diferencaX < 0 && pagina < TOTAL_PAGINAS) {
-      mudarPagina(pagina + 1);
-    }
+  // Evita interpretar rolagem vertical como navegação.
+  if (Math.abs(diferencaX) < 80) return;
+  if (Math.abs(diferencaY) > Math.abs(diferencaX)) return;
 
-    if (diferencaX > 0 && pagina > 1) {
-      mudarPagina(pagina - 1);
-    }
+  if (diferencaX < 0) {
+    mudarPagina(paginaAtual + 1);
+  } else {
+    mudarPagina(paginaAtual - 1);
   }
 }, { passive: true });
 
-/* INICIALIZAÇÃO */
+/* =====================================
+   INICIALIZAÇÃO
+===================================== */
 
-carregarPreferencias();
-
-seletorMusica.value = ultimaMusica;
-
-musica.volume = Number(volumeMusica.value);
-
+atualizarNumeroPagina();
 atualizarBotaoMusica();
+atualizarSeletorMusica();
+
+console.log("Meu Diário iniciado com sucesso.");

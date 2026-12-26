@@ -1,6 +1,12 @@
 // FIREBASE
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  onSnapshot,
+  deleteDoc
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB3GPTqPod_k9wcoP83RnFbJUPnae-qc3c",
@@ -15,7 +21,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // 🔐 SENHA
-const senhaCorreta = "Mary2026";
+const senhaCorreta = "Alone007";
 
 let pagina = 1;
 const total = 300;
@@ -78,6 +84,8 @@ function carregar() {
       texto.style.color = corTextoAtual;
     } else {
       texto.value = "";
+      corFundoAtual = "#ffffff";
+      corTextoAtual = "#000000";
       box.style.background = "#ffffff";
       texto.style.color = "#000000";
     }
@@ -124,6 +132,52 @@ function tocarMusica() {
   }
 }
 
+// 🗑️ APAGAR TODO O DIÁRIO
+async function apagarDiario() {
+  const confirmar = confirm(
+    "ATENÇÃO!\n\nTem certeza de que deseja apagar TODO o diário?\n\nAs 300 páginas serão excluídas permanentemente do Firebase."
+  );
+
+  if (!confirmar) {
+    return;
+  }
+
+  const botao = document.querySelector(".apagar-diario");
+  botao.disabled = true;
+  botao.innerText = "APAGANDO...";
+
+  try {
+    const exclusoes = [];
+
+    for (let i = 1; i <= total; i++) {
+      exclusoes.push(
+        deleteDoc(doc(db, "livro", "pagina_" + i))
+      );
+    }
+
+    await Promise.all(exclusoes);
+
+    pagina = 1;
+    texto.value = "";
+    corFundoAtual = "#ffffff";
+    corTextoAtual = "#000000";
+
+    box.style.background = "#ffffff";
+    texto.style.color = "#000000";
+
+    document.getElementById("paginaNum").innerText = "1/" + total;
+
+    alert("Todo o diário foi apagado com sucesso.");
+
+  } catch (erro) {
+    console.error("Erro ao apagar o diário:", erro);
+    alert("Não foi possível apagar tudo. Verifique as permissões do Firebase e tente novamente.");
+  } finally {
+    botao.disabled = false;
+    botao.innerText = "APAGAR TODO O DIÁRIO";
+  }
+}
+
 // 📱 SWIPE
 let startX = 0;
 let endX = 0;
@@ -166,3 +220,4 @@ window.abrirLivro = abrirLivro;
 window.proxima = proxima;
 window.voltar = voltar;
 window.irPagina = irPagina;
+window.apagarDiario = apagarDiario;

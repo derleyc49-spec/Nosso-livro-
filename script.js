@@ -1,5 +1,6 @@
-// FIREBASE
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
 import {
   getFirestore,
   doc,
@@ -20,15 +21,16 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// 🔐 SENHA
+// SENHA
 const senhaCorreta = "Alone007";
 
 let pagina = 1;
 const total = 300;
 
-// 🔥 NOVO (cores)
 let corFundoAtual = "#ffffff";
 let corTextoAtual = "#000000";
+
+let unsubscribePagina = null;
 
 // ELEMENTOS
 const texto = document.getElementById("texto");
@@ -41,7 +43,6 @@ function verificarSenha() {
   if (senha === senhaCorreta) {
     document.getElementById("senhaTela").style.display = "none";
     document.getElementById("capa").style.display = "flex";
-
     tocarMusica();
   } else {
     alert("Senha errada 😅");
@@ -55,41 +56,62 @@ function abrirLivro() {
   carregar();
 }
 
-// 🔥 NOVO (FUNÇÃO SALVAR)
+// SALVAR PÁGINA
 async function salvarPagina() {
-  await setDoc(doc(db, "livro", "pagina_" + pagina), {
-    texto: texto.value,
-    corFundo: corFundoAtual,
-    corTexto: corTextoAtual
-  });
+  try {
+    await setDoc(doc(db, "livro", "pagina_" + pagina), {
+      texto: texto.value,
+      corFundo: corFundoAtual,
+      corTexto: corTextoAtual
+    });
+  } catch (erro) {
+    console.error("Erro ao salvar:", erro);
+  }
 }
 
-// SALVAR TEXTO
 texto.addEventListener("input", salvarPagina);
 
-// CARREGAR (ATUALIZADO COM COR)
+// CARREGAR PÁGINA
 function carregar() {
   document.getElementById("paginaNum").innerText = pagina + "/" + total;
 
-  onSnapshot(doc(db, "livro", "pagina_" + pagina), (docSnap) => {
-    if (docSnap.exists()) {
-      const data = docSnap.data();
+  if (unsubscribePagina) {
+    unsubscribePagina();
+  }
 
-      texto.value = data.texto || "";
+  unsubscribePagina = onSnapshot(
+    doc(db, "livro", "pagina_" + pagina),
+    (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
 
-      corFundoAtual = data.corFundo || "#ffffff";
-      corTextoAtual = data.corTexto || "#000000";
+        texto.value = data.texto || "";
 
-      box.style.background = corFundoAtual;
-      texto.style.color = corTextoAtual;
-    } else {
-      texto.value = "";
-      corFundoAtual = "#ffffff";
-      corTextoAtual = "#000000";
-      box.style.background = "#ffffff";
-      texto.style.color = "#000000";
+        corFundoAtual = data.corFundo || "#ffffff";
+        corTextoAtual = data.corTexto || "#000000";
+
+        box.style.background = corFundoAtual;
+        texto.style.color = corTextoAtual;
+
+        document.getElementById("corFundo").value = corFundoAtual;
+        document.getElementById("corTexto").value = corTextoAtual;
+      } else {
+        texto.value = "";
+        corFundoAtual = "#ffffff";
+        corTextoAtual = "#000000";
+
+        box.style.background = "#ffffff";
+        texto.style.color = "#000000";
+
+        document.getElementById("corFundo").value = "#ffffff";
+        document.getElementById("corTexto").value = "#000000";
+      }
+    },
+    (erro) => {
+      console.error("Erro ao carregar página:", erro);
+      alert("Não foi possível carregar esta página.");
     }
-  });
+  );
 }
 
 // NAVEGAÇÃO
@@ -105,6 +127,11 @@ function voltar() {
     pagina--;
     carregar();
   } else {
+    if (unsubscribePagina) {
+      unsubscribePagina();
+      unsubscribePagina = null;
+    }
+
     document.getElementById("livro").style.display = "none";
     document.getElementById("capa").style.display = "flex";
   }
@@ -112,7 +139,9 @@ function voltar() {
 
 // PESQUISA
 function irPagina() {
-  const num = parseInt(document.getElementById("buscarPagina").value);
+  const num = parseInt(
+    document.getElementById("buscarPagina").value
+  );
 
   if (!num || num < 1 || num > total) {
     alert("Página inválida 😅");
@@ -123,42 +152,74 @@ function irPagina() {
   carregar();
 }
 
-// 🎧 MÚSICA
+// MÚSICA
 function tocarMusica() {
   const audio = document.getElementById("musica");
-  if (audio) {
-    audio.volume = 0.4;
-    audio.play();
-  }
+
+  if (!audio) return;
+
+  audio.volume = 0.4;
+
+  audio.play().catch((erro) => {
+    console.log("O navegador bloqueou a reprodução automática:", erro);
+  });
 }
 
-// 🗑️ APAGAR TODO O DIÁRIO
+// TROCAR MÚSICA
+function trocarMusica() {
+  const audio = document.getElementById("musica");
+  const seletor = document.getElementById("seletorMusica");
+
+  if (!audio || !seletor) return;
+
+  const novaMusica = seletor.value;
+
+  audio.pause();
+  audio.src = novaMusica;
+  audio.load();
+  audio.volume = 0.4;
+
+  audio.play().catch((erro) => {
+    console.error("Não foi possível tocar a música:", erro);
+    alert("Não foi possível reproduzir esta música.");
+  });
+}
+
+// APAGAR TODO O DIÁRIO
 async function apagarDiario() {
   const confirmar = confirm(
     "ATENÇÃO!\n\nTem certeza de que deseja apagar TODO o diário?\n\nAs 300 páginas serão excluídas permanentemente do Firebase."
   );
 
-  if (!confirmar) {
-    return;
-  }
+  if (!confirmar) return;
 
   const botao = document.querySelector(".apagar-diario");
+
   botao.disabled = true;
   botao.innerText = "APAGANDO...";
 
   try {
-    const exclusoes = [];
-
-    for (let i = 1; i <= total; i++) {
-      exclusoes.push(
-        deleteDoc(doc(db, "livro", "pagina_" + i))
-      );
+    if (unsubscribePagina) {
+      unsubscribePagina();
+      unsubscribePagina = null;
     }
 
-    await Promise.all(exclusoes);
+    for (let inicio = 1; inicio <= total; inicio += 30) {
+      const fim = Math.min(inicio + 29, total);
+      const exclusoes = [];
+
+      for (let i = inicio; i <= fim; i++) {
+        exclusoes.push(
+          deleteDoc(doc(db, "livro", "pagina_" + i))
+        );
+      }
+
+      await Promise.all(exclusoes);
+    }
 
     pagina = 1;
     texto.value = "";
+
     corFundoAtual = "#ffffff";
     corTextoAtual = "#000000";
 
@@ -171,32 +232,14 @@ async function apagarDiario() {
 
   } catch (erro) {
     console.error("Erro ao apagar o diário:", erro);
-    alert("Não foi possível apagar tudo. Verifique as permissões do Firebase e tente novamente.");
+    alert("Não foi possível apagar tudo. Verifique as permissões do Firebase.");
   } finally {
     botao.disabled = false;
     botao.innerText = "APAGAR TODO O DIÁRIO";
   }
 }
 
-// 📱 SWIPE
-let startX = 0;
-let endX = 0;
-
-if (box) {
-  box.addEventListener("touchstart", (e) => {
-    startX = e.touches[0].clientX;
-  });
-
-  box.addEventListener("touchend", (e) => {
-    endX = e.changedTouches[0].clientX;
-    let diff = startX - endX;
-
-    if (diff > 50) proxima();
-    if (diff < -50) voltar();
-  });
-}
-
-// 🔥 CORES (AGORA SALVA NA HORA)
+// CORES
 document.getElementById("corFundo").oninput = (e) => {
   corFundoAtual = e.target.value;
   box.style.background = corFundoAtual;
@@ -214,10 +257,28 @@ document.getElementById("fonte").onchange = (e) => {
   texto.style.fontFamily = e.target.value;
 };
 
-// GLOBAL
+// SWIPE
+let startX = 0;
+
+if (box) {
+  box.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+  });
+
+  box.addEventListener("touchend", (e) => {
+    const endX = e.changedTouches[0].clientX;
+    const diff = startX - endX;
+
+    if (diff > 50) proxima();
+    if (diff < -50) voltar();
+  });
+}
+
+// FUNÇÕES GLOBAIS
 window.verificarSenha = verificarSenha;
 window.abrirLivro = abrirLivro;
 window.proxima = proxima;
 window.voltar = voltar;
 window.irPagina = irPagina;
+window.trocarMusica = trocarMusica;
 window.apagarDiario = apagarDiario;

@@ -1,88 +1,287 @@
 
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nosso Livro ❤️</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06152f">
+  <meta name="description" content="Meu Diário — um espaço pessoal para escrever e guardar memórias.">
+  <title>Meu Diário 💙</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <main id="app">
 
-<!-- SENHA -->
-<div id="senhaTela">
-  <h2>Digite a senha 💌</h2>
-  <input type="password" id="senhaInput">
-  <button onclick="verificarSenha()">Entrar</button>
-</div>
+    <!-- ACESSO -->
+    <section id="senhaTela" class="screen screen-login" aria-labelledby="loginTitle">
+      <div class="login-card">
+        <div class="brand-crown" aria-hidden="true">♛</div>
+        <div class="login-mark">💙</div>
 
-<!-- CAPA -->
-<div id="capa" style="display:none;">
-  <div class="card">
-    <div>🎀</div>
-    <img src="foto.jpg" class="foto" alt="Foto da capa">
-    <h2>Meu Livro 💌</h2>
-    <p>abre com carinho</p>
-    <button onclick="abrirLivro()">Abrir</button>
-  </div>
-</div>
+        <h1 id="loginTitle">Meu Diário</h1>
+        <p>Um espaço só seu.</p>
 
-<!-- LIVRO -->
-<div id="livro" style="display:none;">
+        <form id="loginForm">
+          <label class="sr-only" for="senhaInput">Senha de acesso</label>
+          <input
+            id="senhaInput"
+            type="password"
+            placeholder="Digite sua senha"
+            autocomplete="current-password"
+            required
+          >
 
-  <div class="box">
+          <button class="primary-button login-button" type="submit">
+            Entrar <span aria-hidden="true">›</span>
+          </button>
+        </form>
 
-    <div class="pesquisa-topo">
-      <input type="number" id="buscarPagina" placeholder="Página...">
-      <button onclick="irPagina()">🔍</button>
-    </div>
+        <p id="loginError" class="feedback" role="alert" aria-live="polite"></p>
+      </div>
+    </section>
 
-    <div class="topo">
-      <input type="color" id="corFundo" value="#ffffff">
-      <input type="color" id="corTexto" value="#000000">
+    <!-- CAPA -->
+    <section id="capa" class="screen cover-screen" hidden>
+      <div class="cover-card">
+        <div class="cover-crown" aria-hidden="true">♛</div>
 
-      <select id="fonte">
-        <option value="Arial">Arial</option>
-        <option value="Georgia">Georgia</option>
-        <option value="Courier New">Courier</option>
-        <option value="cursive">Cursiva</option>
+        <div class="portrait-frame">
+          <img
+            src="foto.jpg"
+            class="foto"
+            id="fotoCapa"
+            alt="Foto da capa"
+            onerror="this.style.visibility='hidden'"
+          >
+        </div>
+
+        <div class="laurel laurel-left" aria-hidden="true">❧</div>
+        <div class="laurel laurel-right" aria-hidden="true">❧</div>
+
+        <h1>Meu Diário <span>💙</span></h1>
+
+        <div class="cover-divider">
+          <i></i><span>♡</span><i></i>
+        </div>
+
+        <button id="abrirDiario" class="primary-button open-button">
+          <span aria-hidden="true">▤</span> Abrir <b aria-hidden="true">›</b>
+        </button>
+      </div>
+
+      <p class="cover-footnote">Suas memórias, no seu tempo.</p>
+    </section>
+
+    <!-- INTERIOR DO DIÁRIO -->
+    <section id="livro" class="diary-screen" hidden>
+
+      <header class="diary-header">
+        <button class="icon-button back-button" id="voltarCapa" aria-label="Voltar para a capa">‹</button>
+
+        <div class="diary-brand">
+          <div class="brand-crown small" aria-hidden="true">♛</div>
+          <h1>Meu Diário <span>💙</span></h1>
+          <div class="brand-ornament"><i></i>♡<i></i></div>
+        </div>
+
+        <button class="icon-button settings-button" id="abrirConfiguracoes" aria-label="Abrir configurações">⚙</button>
+      </header>
+
+      <div class="diary-shell">
+
+        <!-- FERRAMENTAS -->
+        <div class="toolbar">
+
+          <form id="pesquisaForm" class="search-control">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="number"
+              id="buscarPagina"
+              min="1"
+              max="300"
+              placeholder="Página..."
+              aria-label="Número da página"
+            >
+            <button type="submit" aria-label="Pesquisar página">⌕</button>
+          </form>
+
+          <div class="tool-divider"></div>
+
+          <label class="color-control" title="Cor da página">
+            <input type="color" id="corFundo" value="#f8fbff" aria-label="Cor da página">
+            <span></span>
+          </label>
+
+          <label class="color-control dark" title="Cor do texto">
+            <input type="color" id="corTexto" value="#17243a" aria-label="Cor do texto">
+            <span></span>
+          </label>
+
+          <div class="tool-divider"></div>
+
+          <label class="font-select-label sr-only" for="fonte">Fonte</label>
+
+          <select id="fonte" class="font-select" aria-label="Escolher fonte">
+            <option value="DM Sans">DM Sans</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Courier New">Courier</option>
+            <option value="cursive">Cursiva</option>
+          </select>
+        </div>
+
+        <!-- FOLHA -->
+        <div class="paper-frame" id="paperFrame">
+
+          <div class="paper-top-mark" aria-hidden="true">
+            <i></i><span>▤</span><i></i>
+          </div>
+
+          <div class="bookmark" aria-hidden="true">♡</div>
+
+          <label class="sr-only" for="texto">Escreva nesta página</label>
+
+          <textarea
+            id="texto"
+            spellcheck="true"
+            placeholder="Escreva aqui seus pensamentos, lembranças e momentos..."
+          ></textarea>
+
+          <div class="paper-feather" aria-hidden="true">✒</div>
+
+          <div id="saveStatus" class="save-status" aria-live="polite">
+            Pronto para escrever
+          </div>
+        </div>
+
+        <!-- NAVEGAÇÃO -->
+        <nav class="page-navigation" aria-label="Navegação entre páginas">
+          <button id="paginaAnterior" class="nav-button">
+            <span>‹</span> Anterior
+          </button>
+
+          <div id="paginaNum" class="page-counter">
+            ▤ <strong>1</strong> / 300
+          </div>
+
+          <button id="paginaProxima" class="nav-button">
+            Próxima <span>›</span>
+          </button>
+        </nav>
+
+        <!-- MÚSICA -->
+        <section class="music-panel" aria-label="Controles de música">
+
+          <div class="music-choice">
+            <span aria-hidden="true">♫</span>
+
+            <select id="seletorMusica" aria-label="Escolher música">
+              <option value="musica1.mp3">Música 1</option>
+              <option value="musica2.mp3">Música 2</option>
+              <option value="musica3.mp3">Música 3</option>
+              <option value="musica7.mp3">Música 7</option>
+              <option value="musica11.mp3">Música 11</option>
+              <option value="musica14.mp3">Música 14</option>
+            </select>
+          </div>
+
+          <button id="musicaAnterior" class="music-icon" aria-label="Música anterior">|◀</button>
+
+          <button id="playMusica" class="play-button" aria-label="Reproduzir música">▶</button>
+
+          <button id="musicaProxima" class="music-icon" aria-label="Próxima música">▶|</button>
+
+          <label class="volume-control" title="Volume">
+            ◖
+            <input
+              id="volumeMusica"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.4"
+              aria-label="Volume"
+            >
+          </label>
+        </section>
+
+        <!-- AÇÕES -->
+        <div class="bottom-actions">
+          <button id="trocarMusica" class="primary-button change-music">
+            ♫ <span>Trocar música</span>
+          </button>
+
+          <button id="apagarDiario" class="danger-button">
+            ▤ <span>Apagar todo o diário</span>
+          </button>
+        </div>
+
+      </div>
+
+      <audio id="musica" src="musica1.mp3" preload="none" loop></audio>
+    </section>
+  </main>
+
+  <!-- CONFIGURAÇÕES -->
+  <dialog id="configDialog" class="settings-dialog">
+
+    <form method="dialog" class="dialog-header">
+      <div>
+        <span class="eyebrow">PERSONALIZAÇÃO</span>
+        <h2>Configurações</h2>
+      </div>
+
+      <button class="close-dialog" aria-label="Fechar">×</button>
+    </form>
+
+    <div class="settings-content">
+
+      <label for="temaSelect">Tema visual</label>
+
+      <select id="temaSelect" class="settings-select">
+        <option value="royal">01 · Azul Royal (principal)</option>
+        <option value="midnight">02 · Meia-noite</option>
+        <option value="ocean">03 · Oceano</option>
+        <option value="ice">04 · Gelo</option>
+        <option value="silver">05 · Prata</option>
+        <option value="sapphire">06 · Safira</option>
+        <option value="lavender">07 · Lavanda</option>
+        <option value="emerald">08 · Esmeralda</option>
+        <option value="rose">09 · Rosa suave</option>
+        <option value="classic">10 · Clássico</option>
       </select>
-    </div>
 
-    <textarea id="texto"></textarea>
+      <label for="molduraSelect">Estilo da moldura</label>
 
-    <div class="botoes">
-      <button onclick="voltar()">⬅️</button>
-      <span id="paginaNum">1/300</span>
-      <button onclick="proxima()">➡️</button>
-    </div>
-
-    <!-- TROCAR MÚSICA -->
-    <div class="controle-musica">
-      <select id="seletorMusica" aria-label="Escolher música">
-        <option value="musica1.mp3">Música 1</option>
-        <option value="musica2.mp3">Música 2</option>
-        <option value="musica3.mp3">Música 3</option>
-        <option value="musica7.mp3">Música 7</option>
-        <option value="musica11.mp3">Música 11</option>
-        <option value="musica14.mp3">Música 14</option>
+      <select id="molduraSelect" class="settings-select">
+        <option value="glow">Azul luminoso</option>
+        <option value="silver">Prata elegante</option>
+        <option value="simple">Minimalista</option>
+        <option value="double">Dupla clássica</option>
       </select>
-      <button onclick="trocarMusica()">🎵 Trocar música</button>
+
+      <div class="settings-note">
+        As preferências visuais ficam guardadas neste navegador.
+        Os textos continuam a ser guardados no Firebase.
+      </div>
     </div>
 
-    <button class="apagar-diario" onclick="apagarDiario()">
-      APAGAR TODO O DIÁRIO
-    </button>
+    <div class="dialog-footer">
+      <button id="salvarConfiguracoes" class="primary-button">
+        Guardar preferências
+      </button>
+    </div>
 
-  </div>
+  </dialog>
 
-</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<!-- MÚSICA -->
-<audio id="musica" src="musica1.mp3" loop></audio>
-
-<script type="module" src="script.js"></script>
-
+  <script type="module" src="script.js"></script>
 </body>
 </html>

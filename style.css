@@ -1,4 +1,3 @@
-
 :root {
   --navy: #06152f;
   --navy-light: #102b53;
@@ -45,6 +44,7 @@ textarea {
 
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible,
@@ -292,7 +292,8 @@ textarea:focus-visible {
   justify-content: space-between;
   align-items: center;
   padding: 13px 20px;
-  border-radius: 14px;
+  position: relative;
+  z-index: 1;
 }
 
 .open-button b {
@@ -493,7 +494,7 @@ textarea:focus-visible {
   background: white;
 }
 
-/* FOLHA */
+/* FOLHA E MOLDURAS */
 
 .paper-frame {
   position: relative;
@@ -507,19 +508,30 @@ textarea:focus-visible {
   transition: border-color .2s, box-shadow .2s;
 }
 
+.paper-frame.frame-glow {
+  border: 5px solid #398cff;
+  box-shadow:
+    0 0 0 2px rgba(57,140,255,.16),
+    0 0 20px rgba(57,140,255,.3),
+    0 8px 24px rgba(0,0,0,.18);
+}
+
 .paper-frame.frame-silver {
-  border-color: #b9c9dc;
+  border: 5px solid #b9c9dc;
   background: linear-gradient(145deg, #f3f6fa, #8093ab);
+  box-shadow: 0 0 0 2px rgba(220,232,245,.25), 0 8px 24px rgba(0,0,0,.18);
 }
 
 .paper-frame.frame-simple {
   border: 2px solid #9fc5ed;
   background: #9fc5ed;
+  box-shadow: none;
 }
 
 .paper-frame.frame-double {
   border: 7px double #8ab8ed;
   background: #204c80;
+  box-shadow: 0 0 0 2px rgba(138,184,237,.18);
 }
 
 .paper-frame textarea {
@@ -554,6 +566,7 @@ textarea:focus-visible {
   gap: 10px;
   color: #e8f4ff;
   transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .paper-top-mark i {
@@ -574,6 +587,7 @@ textarea:focus-visible {
   color: white;
   background: #1d5ca2;
   clip-path: polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+  pointer-events: none;
 }
 
 .paper-feather {
@@ -591,6 +605,7 @@ textarea:focus-visible {
   left: 30px;
   color: #e7f2ff;
   font-size: 11px;
+  pointer-events: none;
 }
 
 /* NAVEGAÇÃO */
@@ -632,18 +647,20 @@ textarea:focus-visible {
   color: #1769d2;
 }
 
-/* MÚSICA */
+/* PAINEL DE MÚSICA — SEMPRE BRANCO */
 
 .music-panel {
-  min-height: 60px;
+  min-height: 64px;
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   margin-top: 18px;
   padding: 10px 13px;
-  border: 1px solid rgba(169, 205, 248, .2);
+  color: #17243a;
+  border: 1px solid #d6e2f0;
   border-radius: 14px;
-  background: rgba(3, 17, 38, .42);
+  background: #ffffff;
+  box-shadow: 0 5px 16px rgba(0,0,0,.12);
 }
 
 .music-choice {
@@ -652,21 +669,28 @@ textarea:focus-visible {
   flex: 1;
   min-width: 0;
   gap: 7px;
-  color: #a9d0ff;
+  color: #245b96;
+}
+
+.music-choice > span {
+  font-size: 19px;
+  flex-shrink: 0;
 }
 
 .music-choice select {
   width: 100%;
   min-width: 0;
   padding: 8px 4px;
-  color: #eaf4ff;
+  color: #17243a;
   border: 0;
-  background: transparent;
+  outline: none;
+  background: #ffffff;
   font-size: 12px;
 }
 
 .music-choice option {
   color: #17243a;
+  background: #ffffff;
 }
 
 .music-icon,
@@ -674,21 +698,22 @@ textarea:focus-visible {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #e8f4ff;
-  border: 1px solid rgba(179, 213, 250, .2);
-  background: rgba(255,255,255,.08);
+  color: #245b96;
+  border: 1px solid #d8e4f2;
+  background: #f1f6fc;
 }
 
 .music-icon {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 9px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .play-button {
   width: 39px;
   height: 39px;
+  color: #ffffff;
   border: 0;
   border-radius: 50%;
   background: linear-gradient(135deg, #459cff, #155bb2);
@@ -698,27 +723,41 @@ textarea:focus-visible {
 .volume-control {
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: #b8d9ff;
-  font-size: 13px;
+  gap: 6px;
+  flex-shrink: 0;
+  color: #245b96;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .volume-control input {
-  width: 65px;
-  accent-color: #5da7ff;
+  width: 75px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  accent-color: #2477cf;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.volume-control output {
+  min-width: 34px;
+  color: #17243a;
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* AÇÕES */
 
 .bottom-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 12px;
   margin-top: 16px;
 }
 
-.change-music,
-.danger-button {
+.change-music {
   min-height: 44px;
   display: flex;
   justify-content: center;
@@ -727,12 +766,16 @@ textarea:focus-visible {
   font-size: 12px;
 }
 
+/* BOTÕES DE EXCLUSÃO */
+
 .danger-button {
+  min-height: 44px;
   padding: 10px;
   color: #ffe6e9;
   border: 1px solid rgba(255, 164, 174, .3);
   border-radius: 13px;
   background: rgba(150, 43, 62, .35);
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -751,6 +794,7 @@ textarea:focus-visible {
   width: min(92%, 430px);
   max-height: 85vh;
   padding: 0;
+  overflow-y: auto;
   color: #17243a;
   border: 1px solid #c7d9ed;
   border-radius: 22px;
@@ -823,6 +867,38 @@ textarea:focus-visible {
   background: #eaf2fb;
   font-size: 12px;
   line-height: 1.6;
+}
+
+.settings-danger-area {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+  padding-top: 18px;
+  border-top: 1px solid #dce7f3;
+}
+
+.settings-danger-area h3 {
+  margin: 0;
+  color: #8e3040;
+  font-size: 15px;
+}
+
+.settings-danger-area p {
+  margin: 0 0 5px;
+  color: #65768a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-danger-button {
+  width: 100%;
+  color: #982f40;
+  border: 1px solid #edc3ca;
+  background: #fff0f2;
+}
+
+.settings-danger-button:hover {
+  background: #ffe1e5;
 }
 
 .dialog-footer {
@@ -982,6 +1058,7 @@ body[data-theme="classic"] {
   .music-panel {
     flex-wrap: wrap;
     gap: 9px;
+    padding: 11px;
   }
 
   .music-choice {
@@ -990,6 +1067,11 @@ body[data-theme="classic"] {
 
   .volume-control {
     margin-left: auto;
+  }
+
+  .volume-control input {
+    width: 85px;
+    min-height: 28px;
   }
 
   .bottom-actions {
@@ -1021,6 +1103,14 @@ body[data-theme="classic"] {
 
   .cover-card h1 {
     font-size: 31px;
+  }
+
+  .music-panel {
+    gap: 7px;
+  }
+
+  .volume-control input {
+    width: 65px;
   }
 }
 
